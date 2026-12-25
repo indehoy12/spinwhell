@@ -509,6 +509,27 @@ aside{width:330px}
 }
 @media(min-width:900px) and (max-width:1199px){main{flex-wrap:wrap}#boxOrang{width:min(720px,92vw)}}
 </style>
+<style>
+#info{margin:8px 0 0}
+#info:empty,.petunjuk{display:none}
+.tengah{display:flex;flex-direction:column;align-items:center;width:min(94vw,520px)}
+.tengah .roda{width:100%}
+.tengah #putar{width:min(420px,100%);margin:14px 0 6px}
+.samping{display:flex;flex-direction:column;gap:14px;width:min(94vw,520px)}
+.samping aside{width:100%;max-width:none;padding:14px 18px}
+.samping h3{margin:0 0 8px}
+@media(min-width:1000px){
+header{padding:6px 16px 0}
+#l1,#l2{height:clamp(48px,8vh,100px)}
+#judul{height:clamp(52px,9vh,112px)}
+main{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:14px 16px 8px}
+.tengah{grid-column:2;width:max(360px,min(calc(100vh - 175px),calc(100vw - 660px)))}
+.tengah .roda{width:100%}
+.samping{grid-column:3;justify-self:center;width:100%;max-width:340px}
+.tengah #putar{padding:10px}
+#orang,#daftar{max-height:max(90px,calc(50vh - 190px))}
+}
+</style>
 </head>
   <body>
     <div class="alat">
@@ -523,25 +544,28 @@ aside{width:330px}
     </header>
     <p id="sub"></p>
     <main>
+      <div class="tengah">
       <div class="roda">
         <div class="jarum"></div>
         <canvas id="c" width="900" height="900"></canvas>
         <div id="hub"></div>
       </div>
-      <aside>
-        <p id="info" role="status">Memuat peserta…</p>
+      <p id="info" role="status">Memuat peserta…</p>
         <label class="lbl" for="hadiah">Hadiah yang diundi</label>
 <select id="hadiah" aria-label="Pilih hadiah"></select>
         <button id="putar" disabled>Putar undian</button>
         <p class="petunjuk">Tekan tombol, klik roda, atau tekan Spasi</p>
-        
-        <h3>Pemenang</h3>
-        <ol id="daftar"></ol>
-      </aside>
+      </div>
+      <div class="samping">
       <aside id="boxOrang">
         <h3 id="tOrang">Daftar peserta</h3>
         <input id="cari" type="search" placeholder="Cari nama atau angkatan" aria-label="Cari peserta"><ol id="orang"></ol>
       </aside>
+      <aside>
+        <h3>Pemenang</h3>
+        <ol id="daftar"></ol>
+      </aside>
+      </div>
     </main>
     <dialog id="hasil">
       <div id="untuk"></div>
@@ -809,8 +833,7 @@ aside{width:330px}
           d.hadiah.find((h) => h.nama === pilih && h.sisa > 0) ||
           d.hadiah.find((h) => h.sisa > 0);
         if (h) $("hadiah").value = h.nama;
-        $("info").textContent =
-          d.total + " orang terdaftar, " + d.jumlahLayak + " bisa diundi";
+        $("info").textContent = "";
         $("daftar").replaceChildren(
           ...d.pemenang
             .filter((p) => p.status === "Sah")
