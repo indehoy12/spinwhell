@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&display=swap"
       rel="stylesheet" />
     <style>
       :root {
@@ -540,6 +540,123 @@ main{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px
 #orang,#daftar{max-height:calc(100vh - 230px)}
 }
 </style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Responsif: HP, tablet, laptop, monitor */
+body .alat{top:calc(10px + env(safe-area-inset-top,0px));right:10px}
+body #judul{width:auto;object-fit:contain}
+body #hasil{width:min(55rem,94vw)}
+body #atur{width:min(35rem,94vw)}
+
+/* HP dan layar tegak: satu kolom */
+@media (max-width:899px),(orientation:portrait){
+  body header{padding:64px 8px 0;gap:clamp(8px,3vw,32px)}
+  body #l1,body #l2{height:clamp(40px,11vw,110px)}
+  body #judul{height:clamp(48px,15vw,150px);max-width:56vw;max-height:none}
+  body main{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:16px;padding:14px 12px 28px}
+  body .tengah{width:min(94vw,66vh,900px)}
+  body .tengah #putar{width:100%;max-width:460px}
+  body .samping{display:flex;flex-direction:column;gap:14px;width:min(94vw,900px);max-width:none}
+  body .samping aside,body #boxOrang{position:static;width:100%;max-width:none}
+  body #orang,body #daftar{max-height:45vh}
+}
+/* Tablet tegak dan monitor tegak: dua panel sejajar */
+@media (min-width:700px) and (orientation:portrait){
+  body .samping{flex-direction:row;align-items:flex-start}
+  body .samping aside,body #boxOrang{flex:1;min-width:0}
+}
+
+/* Laptop dan monitor: pas satu layar, tanpa gulir */
+@media (min-width:900px) and (orientation:landscape) and (min-height:501px){
+  html{font-size:clamp(14px,min(.9vw,1.6vh),32px)}
+  body{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;
+    --kepala:clamp(64px,14vh,300px);--sisi:clamp(220px,21vw,560px)}
+  body header{flex:none;height:var(--kepala);padding:8px 16px 0;gap:2.5rem}
+  body #l1,body #l2{height:70%}
+  body #judul{height:100%;max-width:45vw;max-height:none}
+  body #sub{flex:none}
+  body main{flex:1;min-height:0;display:grid;grid-template-columns:var(--sisi) minmax(0,1fr) var(--sisi);
+    grid-template-rows:minmax(0,1fr);gap:1.5rem;padding:12px 24px 16px}
+  body .samping{display:contents}
+  body .samping aside,body #boxOrang{position:static;grid-row:1;align-self:start;width:auto;max-width:none;
+    max-height:100%;min-height:0;display:flex;flex-direction:column;padding:1rem 1.25rem}
+  body .samping aside{grid-column:3}
+  body #boxOrang{grid-column:1}
+  body #orang,body #daftar{flex:0 1 auto;min-height:0;max-height:none;overflow:auto}
+  body .tengah{grid-column:2;grid-row:1;justify-self:center;align-self:center;min-height:0;
+    width:min(100vh - var(--kepala) - 8rem,100vw - 2 * var(--sisi) - 3rem - 48px);
+    width:min(100dvh - var(--kepala) - 8rem,100vw - 2 * var(--sisi) - 3rem - 48px)}
+  body .tengah #putar{width:min(100%,30rem);margin:1rem 0 6px;padding:.6rem}
+  body .alat button{width:max(44px,2.75rem);height:max(44px,2.75rem)}
+  body .alat svg{width:45%;height:45%}
+  body #hub{box-shadow:0 0 0 .4rem var(--emas),0 4px 14px #0008}
+}
+
+/* HP miring: roda di kiri, daftar di kanan */
+@media (orientation:landscape) and (max-height:500px){
+  body header{padding:6px 190px 0;height:auto}
+  body #l1,body #l2{height:40px}
+  body #judul{height:52px;max-width:40vw}
+  body main{display:grid;grid-template-columns:auto minmax(0,360px);justify-content:center;align-items:start;gap:20px;padding:12px 16px}
+  body .tengah{width:max(200px,100vh - 150px);width:max(200px,100dvh - 150px)}
+  body .tengah #putar{margin:10px 0 4px;padding:6px;font-size:1.15rem}
+  body .samping{width:auto}
+}
+</style>
+<style>
+/* Poles tampilan */
+html,body{overflow-x:clip}
+body:not(.tanpafoto){background:radial-gradient(ellipse at 50% 55%,transparent 0 25%,color-mix(in srgb,var(--gelap) 70%,transparent) 75%),linear-gradient(color-mix(in srgb,var(--gelap) 55%,transparent),color-mix(in srgb,var(--gelap) 92%,transparent)),var(--bg) center/cover fixed var(--gelap)}
+body #judul{filter:drop-shadow(0 6px 14px #000a)}
+body .roda{isolation:isolate}
+body .roda::before{content:"";position:absolute;inset:-9%;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#ffd97430 74%,#ffd97418 86%,transparent)}
+body .jarum{width:9%;height:11%;left:45.5%;top:-1.5%;filter:drop-shadow(0 4px 4px #0008)}
+body #hub{box-shadow:0 0 0 .35rem var(--emas),0 0 0 .6rem #fff3,0 6px 18px #000a}
+body .samping aside{background:color-mix(in srgb,var(--gelap) 80%,transparent);color:var(--gading);border:1px solid #d9ae4f80;border-radius:20px;backdrop-filter:blur(14px);box-shadow:0 20px 50px #0006}
+body .samping h3{color:#ffd97a;font-size:1.15rem;padding-bottom:.6rem;margin-bottom:.7rem;border-bottom:1px solid #d9ae4f4d}
+body #cari{background:#ffffff14;border:1px solid #ffffff2e;color:#fff}
+body #cari::placeholder{color:#fff9}
+body #orang li{border-bottom-color:#ffffff1a}
+body #orang small{opacity:.9;color:#ffd97a}
+body #daftar li{background:#d9ae4f24;border-left:4px solid var(--emas)}
+body #daftar:empty::after{text-align:center;padding:1rem 0;opacity:.75}
+body .tengah #putar{border-radius:99px;font-size:1.65rem;letter-spacing:.01em;box-shadow:0 6px 0 #8a6118,0 12px 30px #f4c45a59}
+body .tengah #putar:active:not(:disabled){box-shadow:0 2px 0 #8a6118}
+body .tengah #putar:disabled{opacity:1;filter:saturate(.45) brightness(.8);box-shadow:0 6px 0 #5c4516}
+body #info{color:#ffe3a3}
+body #orang,body #daftar{scrollbar-width:thin;scrollbar-color:#d9ae4f80 transparent}
+</style>
+<style>
+/* Tema kupon undian: kertas, sobekan, tinta. Tanpa kaca buram dan pendar */
+:root{--kertas-kupon:#f6f0df;--tinta:#14213d;--cap:#b3261e;--stiker:#f2b824;--judul:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif}
+body:not(.tanpafoto){background:linear-gradient(color-mix(in srgb,var(--gelap) 82%,transparent),color-mix(in srgb,var(--gelap) 82%,transparent)),var(--bg) center/cover fixed}
+body #sub{background:none;border:0;border-radius:0;color:var(--kertas-kupon)}
+body .roda::before{content:none}
+body .jarum{background:var(--cap)}
+body #hub{box-shadow:0 0 0 .5rem var(--kertas-kupon),0 0 0 .65rem var(--tinta)}
+body .samping aside,body #boxOrang{background:var(--kertas-kupon);color:var(--tinta);border:0;border-radius:4px;backdrop-filter:none;box-shadow:6px 6px 0 #0007;padding:0 18px 14px}
+body .samping h3{font-family:var(--judul);font-stretch:80%;font-size:1.45rem;color:var(--tinta);margin:0 -18px 12px;padding:12px 18px;border-bottom:2px dashed #14213d66}
+body #cari{background:#fff;color:var(--tinta);border:1.5px solid var(--tinta);border-radius:3px}
+body #cari::placeholder{color:#14213d99}
+body #orang li{border-bottom:1px solid #14213d1f}
+body #orang small{color:var(--tinta);opacity:.65}
+body #daftar li{background:#fff;border:1.5px solid var(--tinta);border-left:10px double var(--cap);border-radius:2px}
+body #orang,body #daftar{scrollbar-color:#14213d66 transparent}
+body .tengah #putar{background:var(--stiker);color:var(--tinta);border:2px solid var(--tinta);border-radius:6px;font-family:var(--judul);font-size:1.9rem;box-shadow:5px 5px 0 var(--tinta),5px 5px 0 2px var(--kertas-kupon)}
+body .tengah #putar:active:not(:disabled){transform:translate(4px,4px);box-shadow:1px 1px 0 var(--tinta)}
+body .tengah #putar:disabled{box-shadow:none}
+body #info{color:var(--kertas-kupon)}
+body .alat button{border-radius:6px;background:var(--gelap);backdrop-filter:none}
+body dialog{background:var(--kertas-kupon);color:var(--tinta);border-radius:4px}
+body #hasil{background:var(--kertas-kupon);color:var(--tinta);border:0;outline:2px solid var(--tinta);outline-offset:-12px}
+body #juara{font-family:var(--judul);font-stretch:75%;line-height:1;text-wrap:balance}
+body #untuk{color:var(--cap)}
+body #hitung{color:var(--cap);border-bottom:3px dashed #14213d66;padding-bottom:18px}
+body dialog button{border:2px solid var(--tinta);border-radius:4px;background:transparent;color:var(--tinta)}
+body dialog button.kuat{background:var(--tinta);color:#fff}
+body dialog button.polos{border:0}
+:focus-visible{outline:3px solid var(--stiker);outline-offset:3px}
+</style>
 </head>
   <body>
     <div class="alat">
@@ -797,12 +914,12 @@ main{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px
           x.fillStyle = terang ? "#fbf7ec" : i % 4 ? gelap : utama;
           x.fill();
           x.lineWidth = 2;
-          x.strokeStyle = "#d9ae4f";
+          x.strokeStyle = "#14213d";
           x.stroke();
           x.save();
           x.rotate((i + 0.5) * a);
           x.fillStyle = terang ? gelap : "#fff";
-          x.font = '600 27px "Plus Jakarta Sans",sans-serif';
+          x.font = '800 30px "Bricolage Grotesque",sans-serif';
           x.textAlign = "right";
           x.textBaseline = "middle";
           x.fillText(t.slice(0, 19), 395, 0, 290);
@@ -811,20 +928,14 @@ main{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px
         x.beginPath();
         x.arc(0, 0, 431, 0, 7);
         x.lineWidth = 30;
-        x.strokeStyle = "#d9ae4f";
+        x.strokeStyle = "#f6f0df";
         x.stroke();
-        for (let i = 0; i < 32; i++) {
+        x.fillStyle = "#14213d";
+        d.forEach((_, i) => {
           x.beginPath();
-          x.arc(
-            431 * Math.cos((i * Math.PI) / 16),
-            431 * Math.sin((i * Math.PI) / 16),
-            6,
-            0,
-            7,
-          );
-          x.fillStyle = "#fff8dc";
+          x.arc(431 * Math.cos(i * a), 431 * Math.sin(i * a), 8, 0, 7);
           x.fill();
-        }
+        });
         x.restore();
       }
       function tampil(d) {
