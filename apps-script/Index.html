@@ -596,6 +596,31 @@ body dialog button.kuat{background:var(--tinta);color:#fff}
 body dialog button.polos{border:0}
 :focus-visible{outline:3px solid var(--stiker);outline-offset:3px}
 </style>
+<style>
+/* Satu huruf, angkatan jelas, jarum ramping, gerak */
+body,body button,body input,body dialog{font-family:var(--judul)}
+body .jarum{width:5%;height:12.5%;left:47.5%;top:-2.5%}
+body #orang li{align-items:center;font-size:1.15rem;font-weight:800;padding:9px 2px}
+body #orang small,body #daftar small{font-size:1rem;font-weight:800;opacity:1;color:var(--tinta);background:#f2b82455;padding:2px 8px;border-radius:3px}
+body #daftar li{font-size:1.25rem;font-weight:800}
+body #daftar small{display:table;margin-top:4px}
+body #angk{font-size:clamp(1.6rem,3.5vw,2.8rem);font-weight:800;margin-top:10px}
+body #juara{font-size:clamp(3rem,9vw,7rem)}
+body #orang,body #daftar{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#14213d30 transparent;overscroll-behavior:contain}
+@media (prefers-reduced-motion:no-preference){
+body #hasil[open]{animation:kupon .55s cubic-bezier(.2,1.5,.4,1)}
+body #hasil[open] #juara{animation:cap .5s .25s cubic-bezier(.2,1.6,.4,1) both}
+body #hasil[open] #angk{animation:naik .4s .55s ease-out both}
+body li.baru{animation:masuk .6s ease-out,sorot 2.4s ease-out}
+body .tengah #putar:not(:disabled){animation:ajak 2.4s ease-in-out infinite}
+}
+@keyframes kupon{from{opacity:0;translate:0 -60px;rotate:-4deg;scale:.85}}
+@keyframes cap{from{opacity:0;scale:2.2}}
+@keyframes naik{from{opacity:0;translate:0 14px}}
+@keyframes masuk{from{opacity:0;translate:40px 0}}
+@keyframes sorot{0%,40%{background-color:#f2b824}}
+@keyframes ajak{0%,70%,100%{scale:1}80%{scale:1.035}90%{scale:.99}}
+</style>
 </head>
   <body>
     <div class="alat">
@@ -799,6 +824,7 @@ body dialog button.polos{border:0}
         sudut = 0,
         sibuk = false,
         menunggu = null,
+        pemenangKini,
         yakin = false,
         tandaRoda;
       const gagal = (e) => {
@@ -858,10 +884,13 @@ body dialog button.polos{border:0}
           x.save();
           x.rotate((i + 0.5) * a);
           x.fillStyle = terang ? gelap : "#fff";
-          x.font = '800 30px "Bricolage Grotesque",sans-serif';
+          let px = d.length <= 8 ? 60 : d.length <= 12 ? 50 : d.length <= 16 ? 44 : 36;
+          const huruf = () => (x.font = "800 " + px + 'px "Bricolage Grotesque",sans-serif');
+          huruf();
+          while (px > 26 && x.measureText(t).width > 275) { px -= 2; huruf(); }
           x.textAlign = "right";
           x.textBaseline = "middle";
-          x.fillText(t.slice(0, 19), 395, 0, 290);
+          x.fillText(t.slice(0, 19), 392, 0, 275);
           x.restore();
         });
         x.beginPath();
@@ -876,6 +905,23 @@ body dialog button.polos{border:0}
           x.fill();
         });
         x.restore();
+      }
+      const penuhi = (n) =>
+        n.length ? Array.from({ length: Math.ceil(8 / n.length) }, () => n).flat() : n;
+      let versi = 0,
+        kirim = Promise.resolve();
+      const sudahAda = {};
+      // gambar ulang daftar hanya jika berubah, posisi gulir tetap
+      function pasang(id, items) {
+        const lama = sudahAda[id],
+          kunci = items.map((li) => li.textContent);
+        if (lama && lama.join("|") === kunci.join("|")) return;
+        if (lama) items.forEach((li, i) => lama.includes(kunci[i]) || li.classList.add("baru"));
+        sudahAda[id] = kunci;
+        const el = $(id),
+          posisi = el.scrollTop;
+        el.replaceChildren(...items);
+        el.scrollTop = posisi;
       }
       function tampil(d) {
         data = d;
@@ -894,8 +940,8 @@ body dialog button.polos{border:0}
           d.hadiah.find((h) => h.sisa > 0);
         if (h) $("hadiah").value = h.nama;
         $("info").textContent = "";
-        $("daftar").replaceChildren(
-          ...d.pemenang
+        pasang("daftar",
+          d.pemenang
             .filter((p) => p.status === "Sah")
             .reverse()
             .map((p) => {
@@ -918,7 +964,7 @@ body dialog button.polos{border:0}
         ].join();
         if (tanda !== tandaRoda) {
           tandaRoda = tanda;
-          gambar(d.contoh.slice(0, opsi().irisan));
+          gambar(penuhi(d.contoh.slice(0, opsi().irisan)));
         }
         const m = d.pemenang.find((p) => p.status === "Menunggu");
         if (m) umumkan(m, m.hadiah);
@@ -930,8 +976,8 @@ body dialog button.polos{border:0}
             .filter((p) => p.slice(0, 2).join(" ").toLowerCase().includes(q))
             .sort((a, b) => String(a[1]).localeCompare(String(b[1]), "id", { numeric: true }) || String(a[0]).localeCompare(String(b[0])));
         $("tOrang").textContent = "Daftar peserta (" + semua.length + ")";
-        $("orang").replaceChildren(
-          ...cocok.map(([nama, angkatan, bisa]) => {
+        pasang("orang",
+          cocok.map(([nama, angkatan, bisa]) => {
             const li = document.createElement("li"),
               k = document.createElement("small");
             li.textContent = nama;
@@ -942,11 +988,18 @@ body dialog button.polos{border:0}
             return li;
           }),
         );
-        if (!cocok.length) $("orang").textContent = "Nama tidak ditemukan";
+        if (!cocok.length) {
+          $("orang").textContent = "Nama tidak ditemukan";
+          delete sudahAda.orang;
+        }
       }
-      $("cari").oninput = isiOrang;
+      $("cari").oninput = () => {
+        delete sudahAda.orang;
+        isiOrang();
+      };
       function umumkan(w, h) {
         menunggu = w;
+        pemenangKini = { ...w, hadiah: h };
         $("untuk").textContent = "Selamat kepada pemenang";
         $("juara").textContent = w.nama;
         $("angk").textContent =
@@ -977,6 +1030,7 @@ body dialog button.polos{border:0}
         let lalu = performance.now(),
           lewat;
         sibuk = true;
+        versi++;
         $("putar").disabled = true;
         $("putar").textContent = "Memutar…";
         const detak = (a) => {
@@ -997,13 +1051,14 @@ body dialog button.polos{border:0}
           raf = requestAnimationFrame(lari);
         };
         raf = requestAnimationFrame(lari);
-        server((w) => {
+        const pelari = server((w) => {
           cancelAnimationFrame(raf);
           const n = data.contoh
               .filter((t) => t !== w.nama)
               .slice(0, opsi().irisan - 1),
             i = Math.floor(Math.random() * (n.length + 1));
           n.splice(i, 0, w.nama);
+          n.splice(0, n.length, ...penuhi([...n]));
           const a = (2 * Math.PI) / n.length,
             awal = sudut % (2 * Math.PI),
             lama = data.setelan.durasi * 1000;
@@ -1024,7 +1079,8 @@ body dialog button.polos{border:0}
             rayakan();
           };
           raf = requestAnimationFrame(rem);
-        }).undi(h);
+        });
+        kirim.then(() => pelari.undi(h));
       };
       $("c").onclick = $("hub").onclick = () => $("putar").click();
       document.fonts.ready.then(() => {
@@ -1039,7 +1095,35 @@ body dialog button.polos{border:0}
         menunggu = null;
         clearInterval(jam);
         $("hasil").close();
-        server(tampil).putuskan(b, hadir);
+        const w = data.pemenang.find((p) => p.baris === b),
+          asal = w || { ...pemenangKini, baris: b };
+        if (!w) data.pemenang.push(asal);
+        asal.status = hadir ? "Sah" : "Hangus";
+        if (!(hadir && data.setelan.bolehUlang)) {
+          const p = data.daftar.find(
+            (p) => p[0] === asal.nama && p[1] === asal.angkatan && p[2],
+          );
+          if (p) {
+            p[2] = 0;
+            data.jumlahLayak--;
+          }
+          data.contoh = data.contoh.filter((t) => t !== asal.nama);
+        }
+        const v = ++versi;
+        tampil(data);
+        kirim = new Promise((selesai) =>
+          google.script.run
+            .withSuccessHandler((d) => {
+              if (v === versi) tampil(d);
+              selesai();
+            })
+            .withFailureHandler((e) => {
+              $("info").textContent = "Belum tersimpan: " + e.message;
+              selesai();
+              segarkan();
+            })
+            .putuskan(b, hadir),
+        );
       }
       function isi() {
         const s = data.setelan;
@@ -1133,9 +1217,32 @@ body dialog button.polos{border:0}
         tampil(d);
         isi();
       }).ambilData();
-      setInterval(() => {
-        if (!sibuk && !$("hasil").open) server(tampil).ambilData();
-      }, 20000);
+      let memuat = false;
+      function segarkan() {
+        if (memuat || sibuk || document.hidden || $("hasil").open) return;
+        memuat = true;
+        const v = versi;
+        google.script.run
+          .withSuccessHandler((d) => {
+            memuat = false;
+            if (v === versi) tampil(d);
+          })
+          .withFailureHandler(() => (memuat = false))
+          .ambilData();
+      }
+      setInterval(segarkan, 5000);
+      document.addEventListener("visibilitychange", segarkan);
+      // roda berputar pelan saat menunggu
+      const diam = matchMedia("(prefers-reduced-motion: reduce)");
+      let dulu = 0;
+      requestAnimationFrame(function pelan(t) {
+        if (!diam.matches && !sibuk && namaRoda && !$("hasil").open) {
+          sudut += 0.00012 * Math.min(t - dulu, 50);
+          gambar(namaRoda);
+        }
+        dulu = t;
+        requestAnimationFrame(pelan);
+      });
     </script>
   </body>
 </html>
