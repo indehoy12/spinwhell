@@ -17,7 +17,6 @@ Data: akses spreadsheet lewat link, atau simpan unduhan CSV sebagai `data/pesert
 
 ## Ceklis sebelum acara
 - [ ] Jumlah "orang terdaftar" sesuai spreadsheet
-- [ ] Hadiah dan jumlahnya sudah diisi di Pengaturan admin
 - [ ] Panitia sudah dimasukkan ke daftar yang tidak ikut
 - [ ] Uji putar, suara, dan proyektor
 - [ ] Hapus semua pemenang dan data percobaan

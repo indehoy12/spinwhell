@@ -46,13 +46,10 @@ function layak_(semua, menang, set) {
 }
 function ambilData() {
   const set = setelan_(), menang = pemenang_(), semua = peserta_(), layak = layak_(semua, menang, set);
-  const hadiah = set.hadiah.split('\n').map(b => b.split('|')).filter(b => b[0].trim()).map(b => {
-    const nama = b[0].trim(), jumlah = parseInt(b[1], 10) || 1;
-    return { nama: nama, sisa: jumlah - menang.filter(m => m.hadiah === nama && m.status !== 'Hangus').length };
-  });
+  const hadiah = [{ nama: 'Doorprize', sisa: 999999 }]; // tanpa pengaturan hadiah
   return { setelan: set, hadiah: hadiah, total: semua.length,
     contoh: layak.sort(() => Math.random() - 0.5).slice(0, 24).map(p => p.nama),
-    jumlahLayak: layak.length, pemenang: menang };
+    jumlahLayak: layak.length, daftar: layak.map(p => [p.nama, p.angkatan]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), pemenang: menang };
 }
 // Pemenang dipilih di server, acak dari SEMUA peserta yang layak
 function undi(namaHadiah) {

@@ -65,11 +65,8 @@ const layak = semua => {
 };
 async function ambilData() {
   const semua = await peserta(), calon = layak(semua);
-  const hadiah = setelan.hadiah.split('\n').map(b => b.split('|')).filter(b => b[0].trim()).map(b => {
-    const nama = b[0].trim();
-    return { nama, sisa: (parseInt(b[1], 10) || 1) - menang.filter(m => m.hadiah === nama && m.status !== 'Hangus').length };
-  });
-  return { setelan, hadiah, total: semua.length, jumlahLayak: calon.length, pemenang: menang, sumber,
+  const hadiah = [{ nama: 'Doorprize', sisa: 999999 }]; // tanpa pengaturan hadiah
+  return { setelan, hadiah, total: semua.length, jumlahLayak: calon.length, daftar: calon.map(p => [p.nama, p.angkatan]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), pemenang: menang, sumber,
     contoh: [...calon].sort(() => Math.random() - 0.5).slice(0, 24).map(p => p.nama) };
 }
 const aksi = {
