@@ -66,7 +66,7 @@ const layak = semua => {
 async function ambilData() {
   const semua = await peserta(), calon = layak(semua);
   const hadiah = [{ nama: 'Doorprize', sisa: 999999 }]; // tanpa pengaturan hadiah
-  return { setelan, hadiah, total: semua.length, jumlahLayak: calon.length, daftar: calon.map(p => [p.nama, p.angkatan]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), pemenang: menang, sumber,
+  return { setelan, hadiah, total: semua.length, jumlahLayak: calon.length, daftar: semua.map(p => [p.nama, p.angkatan, calon.includes(p) ? 1 : 0]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), pemenang: menang, sumber,
     contoh: [...calon].sort(() => Math.random() - 0.5).slice(0, 24).map(p => p.nama) };
 }
 const aksi = {
@@ -113,7 +113,7 @@ http.createServer((req, res) => {
     });
     return;
   }
-  const html = fs.readFileSync(file('public/Index.html'), 'utf8')
+  const html = fs.readFileSync(file('public/index.html'), 'utf8')
     .replace("<?!= include('Aset'); ?>", () => fs.readFileSync(file('public/Aset.html'), 'utf8') + jembatan);
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
 }).listen(PORT, '127.0.0.1', () => console.log(`Spinwheel siap: http://localhost:${PORT}`));

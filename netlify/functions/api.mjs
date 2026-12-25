@@ -78,7 +78,7 @@ export function buat(store) {
   const hadiah = () => [{ nama: 'Doorprize', sisa: 999999 }]; // tanpa pengaturan hadiah
   async function ambilData() {
     const { semua, sumber } = await peserta(), { k } = await baca(), calon = layak(semua, k);
-    return { setelan: k.setelan, hadiah: hadiah(k), total: semua.length, jumlahLayak: calon.length, daftar: calon.map(p => [p.nama, p.angkatan]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), pemenang: k.menang, sumber,
+    return { setelan: k.setelan, hadiah: hadiah(k), total: semua.length, jumlahLayak: calon.length, daftar: semua.map(p => [p.nama, p.angkatan, calon.includes(p) ? 1 : 0]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), pemenang: k.menang, sumber,
       contoh: [...calon].sort(() => Math.random() - 0.5).slice(0, 24).map(p => p.nama) };
   }
   return {

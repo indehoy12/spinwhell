@@ -498,6 +498,24 @@ dialog{border-radius:22px}
 #daftar{max-height:32vh}
 @media(max-width:899px){header{padding-top:66px}#orang{max-height:50vh}}
 </style>
+<style>
+body,body.tanpafoto{background:#fff;color:var(--gelap)}
+canvas{filter:drop-shadow(0 12px 18px #0b1c3f30)}
+#sub{background:#0b1c3f0a;color:var(--utama)}
+#sub:empty{display:none}
+aside{background:#fff;border:1px solid #0b1c3f1a;box-shadow:0 16px 40px #0b1c3f1f}
+.alat button{background:#fff;border-color:#0b1c3f26;color:var(--gelap);box-shadow:0 2px 8px #0b1c3f1f}
+.alat #suara.mati{color:#c62828}
+label:has(#sFoto){display:none}
+#boxOrang h3{margin-top:0}
+#orang{max-height:52vh}
+@media(min-width:1200px){
+main{gap:2.5vw}
+.roda{width:min(72vh,calc(100vw - 780px))}
+aside{width:330px}
+}
+@media(min-width:900px) and (max-width:1199px){main{flex-wrap:wrap}#boxOrang{width:min(720px,92vw)}}
+</style>
 </head>
   <body>
     <div class="alat">
@@ -524,10 +542,12 @@ dialog{border-radius:22px}
         <button id="putar" disabled>Putar undian</button>
         <p class="petunjuk">Tekan tombol, klik roda, atau tekan Spasi</p>
         
-        <div class="tab"><button id="tMenang" class="aktif">Pemenang</button><button id="tOrang">Peserta</button></div>
+        <h3>Pemenang</h3>
         <ol id="daftar"></ol>
-        <div id="boxOrang" hidden><input id="cari" type="search" placeholder="Cari nama atau angkatan" aria-label="Cari peserta"><ol id="orang"></ol></div>
-        
+      </aside>
+      <aside id="boxOrang">
+        <h3 id="tOrang">Daftar peserta</h3>
+        <input id="cari" type="search" placeholder="Cari nama atau angkatan" aria-label="Cari peserta"><ol id="orang"></ol>
       </aside>
     </main>
     <dialog id="hasil">
@@ -831,29 +851,23 @@ dialog{border-radius:22px}
         const q = $("cari").value.trim().toLowerCase(),
           semua = (data && data.daftar) || [],
           cocok = semua
-            .filter((p) => p.join(" ").toLowerCase().includes(q))
+            .filter((p) => p.slice(0, 2).join(" ").toLowerCase().includes(q))
             .sort((a, b) => String(a[1]).localeCompare(String(b[1]), "id", { numeric: true }) || String(a[0]).localeCompare(String(b[0])));
-        $("tOrang").textContent = "Peserta (" + semua.length + ")";
+        $("tOrang").textContent = "Daftar peserta (" + semua.length + ")";
         $("orang").replaceChildren(
-          ...cocok.map(([nama, angkatan]) => {
+          ...cocok.map(([nama, angkatan, bisa]) => {
             const li = document.createElement("li"),
               k = document.createElement("small");
             li.textContent = nama;
-            k.textContent = angkatan ? "Angkatan " + angkatan : "Angkatan belum diisi";
+            k.textContent =
+              (angkatan ? "Angkatan " + angkatan : "Angkatan belum diisi") +
+              (bisa ? "" : " · tidak diundi");
             li.append(k);
             return li;
           }),
         );
         if (!cocok.length) $("orang").textContent = "Nama tidak ditemukan";
       }
-      function pilihTab(orang) {
-        $("boxOrang").hidden = !orang;
-        $("daftar").hidden = orang;
-        $("tOrang").classList.toggle("aktif", orang);
-        $("tMenang").classList.toggle("aktif", !orang);
-      }
-      $("tOrang").onclick = () => pilihTab(true);
-      $("tMenang").onclick = () => pilihTab(false);
       $("cari").oninput = isiOrang;
       function umumkan(w, h) {
         menunggu = w;

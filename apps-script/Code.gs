@@ -49,7 +49,7 @@ function ambilData() {
   const hadiah = [{ nama: 'Doorprize', sisa: 999999 }]; // tanpa pengaturan hadiah
   return { setelan: set, hadiah: hadiah, total: semua.length,
     contoh: layak.sort(() => Math.random() - 0.5).slice(0, 24).map(p => p.nama),
-    jumlahLayak: layak.length, daftar: layak.map(p => [p.nama, p.angkatan]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), pemenang: menang };
+    jumlahLayak: layak.length, daftar: semua.map(p => [p.nama, p.angkatan, layak.includes(p) ? 1 : 0]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), pemenang: menang };
 }
 // Pemenang dipilih di server, acak dari SEMUA peserta yang layak
 function undi(namaHadiah) {
