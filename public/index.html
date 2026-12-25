@@ -968,7 +968,7 @@ body .tengah #putar:not(:disabled){animation:ajak 2.4s ease-in-out infinite}
         x.restore();
       }
       const penuhi = (n) =>
-        n.length ? Array.from({ length: Math.ceil(8 / n.length) }, () => n).flat() : n;
+        n.length ? Array.from({ length: 1 }, () => n).flat() : n;
       let versi = 0,
         kirim = Promise.resolve();
       const sudahAda = {};
