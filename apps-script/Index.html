@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<?!= include('Aset'); ?>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Lexend,sans-serif;color:#fff;text-align:center;
+ background:linear-gradient(#06205ccc,#0a4fb0d9),var(--bg) center/cover fixed #07256b}
+header{display:flex;justify-content:center;align-items:center;gap:3vw;padding:12px}
+#l1,#l2{height:clamp(56px,11vh,120px)}#judul{height:clamp(60px,14vh,150px);max-width:55vw;object-fit:contain}
+main{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:40px;padding:0 16px 30px}
+.roda{position:relative;width:min(66vh,92vw)}canvas{width:100%;display:block;filter:drop-shadow(0 10px 20px #0008)}
+.jarum{position:absolute;top:-8px;left:50%;margin-left:-20px;border:20px solid transparent;border-top:40px solid #d9141f;z-index:1}
+aside{width:min(360px,92vw)}
+select,button,textarea,input{font:inherit;border-radius:8px;border:0;padding:10px;max-width:100%}
+select,textarea{width:100%}textarea{height:90px}
+button{background:#f6c344;color:#06205c;font-weight:800;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+#putar{font-size:2rem;width:100%;margin:14px 0;border-radius:40px}
+ol{text-align:left;max-height:30vh;overflow:auto;padding-left:24px}
+dialog{border:5px solid #f6c344;border-radius:18px;background:#06205c;color:#fff;text-align:center;width:min(800px,94vw);padding:28px}
+dialog::backdrop{background:#000b}
+#juara{font-size:clamp(2rem,7vw,4.5rem);font-weight:800;color:#f6c344;margin:12px 0;overflow-wrap:anywhere}
+dialog button{margin:6px}
+#atur label{display:block;text-align:left;margin:10px 0}
+#kertas{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+.alat{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.alat button{background:#ffffff22;color:#fff;font-weight:600;font-size:.85rem}
+aside{background:#06205cd9;border:1px solid #f6c34488;border-radius:18px;padding:18px}
+button:focus-visible{outline:3px solid #fff}
+.polos{background:none;color:#fff;text-decoration:underline;font-weight:400}
+</style></head><body>
+<header><img id="l1" alt="Logo SMA N 1 Subah"><img id="judul" alt="Reuni Akbar IKA SMABA"><img id="l2" alt="Logo IKA SMABA"></header>
+<main>
+ <div class="roda"><div class="jarum"></div><canvas id="c" width="900" height="900"></canvas></div>
+ <aside>
+  <p id="info" role="status">Memuat peserta…</p>
+  <select id="hadiah" aria-label="Pilih hadiah"></select>
+  <button id="putar" disabled>Putar</button>
+  <div class="alat"><button id="penuh">Layar penuh</button><button id="suara">Suara: nyala</button><button id="unduh">Unduh pemenang</button></div>
+  <h3>Daftar pemenang</h3><ol id="daftar"></ol>
+  <button class="polos" onclick="atur.showModal()">Pengaturan admin</button>
+ </aside>
+</main>
+<dialog id="hasil"><div id="untuk"></div><div id="juara"></div><div id="angk"></div>
+ <p><button onclick="putus(true)">Hadir, sahkan</button><button onclick="putus(false)">Tidak hadir, hanguskan</button></p></dialog>
+<dialog id="atur" aria-label="Pengaturan">
+ <h2>Pengaturan admin</h2>
+ <label>Hadiah, urut undian (nama | jumlah)<textarea id="sHadiah"></textarea></label>
+ <label>Lama putaran (detik) <input id="sDurasi" type="number" min="3" max="20"></label>
+ <label><input id="sUlang" type="checkbox"> Pemenang boleh menang lagi</label>
+ <label>Nama yang tidak ikut diundi, mis. panitia (satu per baris)<textarea id="sKecuali"></textarea></label>
+ <button onclick="simpan()">Simpan pengaturan</button><button onclick="atur.close()">Tutup</button>
+ <p><button class="polos" id="reset">Hapus semua pemenang (setelah uji coba)</button></p>
+</dialog>
+<script>
+let bunyi=true,ac;
+function nada(f,d,tunda=0){
+  if(!bunyi)return;
+  ac=ac||new AudioContext();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+tunda;
+  o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+function rayakan(){
+  [523,659,784,1047].forEach((f,i)=>nada(f,.5,i*.14));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const k=document.createElement('canvas');k.id='kertas';$('hasil').append(k);
+  k.width=innerWidth;k.height=innerHeight;const c=k.getContext('2d');
+  const b=Array.from({length:180},()=>[Math.random()*k.width,-Math.random()*k.height,2+Math.random()*4]);
+  const mulai=performance.now();
+  (function jatuh(t){
+    c.clearRect(0,0,k.width,k.height);
+    b.forEach((q,i)=>{q[1]+=q[2]+3;c.fillStyle=['#d9141f','#f6c344','#fff','#0a7fe0'][i%4];c.fillRect(q[0],q[1],9,14)});
+    if(t-mulai<3500)requestAnimationFrame(jatuh);else k.remove();
+  })(mulai);
+}
+const $=id=>document.getElementById(id), x=$('c').getContext('2d');
+let data, sudut=0, sibuk=false, menunggu=null, yakin=false, tandaRoda;
+const gagal=e=>{sibuk=false;$('info').textContent='Gagal: '+e.message;$('putar').disabled=false};
+const server=ok=>google.script.run.withSuccessHandler(ok).withFailureHandler(gagal);
+
+function gambar(n){
+  x.clearRect(0,0,900,900);
+  const d=n.length?n:['Reuni','IKA','SMABA','2026'], a=2*Math.PI/d.length;
+  x.save();x.translate(450,450);x.rotate(sudut);
+  d.forEach((t,i)=>{
+    x.beginPath();x.moveTo(0,0);x.arc(0,0,438,i*a,(i+1)*a);
+    x.fillStyle=['#d9141f','#0a7fe0','#f6c344','#06205c'][i%4];
+    if(i===d.length-1&&d.length%4===1)x.fillStyle='#0a9d4a';
+    x.fill();
+    x.save();x.rotate((i+.5)*a);x.fillStyle=i%4===2?'#06205c':'#fff';
+    x.font='600 26px Lexend,sans-serif';x.textAlign='right';x.textBaseline='middle';
+    x.fillText(t.slice(0,20),415,0);x.restore();
+  });
+  x.restore();
+  x.beginPath();x.arc(450,450,70,0,7);x.fillStyle='#fff';x.fill();
+  x.lineWidth=12;x.strokeStyle='#f6c344';x.stroke();
+}
+function tampil(d){
+  data=d;
+  if(sibuk)return;
+  const pilih=$('hadiah').value;
+  $('hadiah').replaceChildren(...d.hadiah.map(h=>{
+    const o=new Option(h.nama+' (sisa '+h.sisa+')',h.nama);o.disabled=h.sisa<1;return o}));
+  const h=d.hadiah.find(h=>h.nama===pilih&&h.sisa>0)||d.hadiah.find(h=>h.sisa>0);
+  if(h)$('hadiah').value=h.nama;
+  $('info').textContent=d.total+' orang terdaftar, '+d.jumlahLayak+' bisa diundi';
+  $('daftar').replaceChildren(...d.pemenang.filter(p=>p.status==='Sah').map(p=>{
+    const li=document.createElement('li');li.textContent=p.nama+' ('+p.angkatan+'), '+p.hadiah;return li}));
+  $('putar').disabled=!h||!d.jumlahLayak;
+  const tanda=d.total+'/'+d.jumlahLayak;
+  if(tanda!==tandaRoda){tandaRoda=tanda;gambar(d.contoh)}
+  const m=d.pemenang.find(p=>p.status==='Menunggu');
+  if(m)umumkan(m,m.hadiah);
+}
+function umumkan(w,h){
+  menunggu=w;$('untuk').textContent='Pemenang '+h;$('juara').textContent=w.nama;$('angk').textContent=w.angkatan;
+  if(!$('hasil').open)$('hasil').showModal();
+}
+$('hasil').addEventListener('cancel',e=>e.preventDefault());
+$('putar').onclick=()=>{
+  const h=$('hadiah').value;sibuk=true;$('putar').disabled=true;
+  server(w=>{
+    const n=data.contoh.filter(t=>t!==w.nama).slice(0,23), i=Math.floor(Math.random()*(n.length+1));
+    n.splice(i,0,w.nama);
+    const a=2*Math.PI/n.length, awal=sudut%(2*Math.PI), lama=data.setelan.durasi*1000;
+    let akhir=-Math.PI/2-(i+.5)*a;
+    while(akhir<awal+12*Math.PI)akhir+=2*Math.PI;
+    const t0=performance.now();let lewat;
+    (function langkah(t){
+      const p=Math.min((t-t0)/lama,1);
+      sudut=awal+(akhir-awal)*(1-Math.pow(1-Math.max(p,0),4));gambar(n);
+      const irisan=Math.floor(sudut/a);if(irisan!==lewat){lewat=irisan;nada(900,.04)}
+      if(p<1)requestAnimationFrame(langkah);else{sibuk=false;umumkan(w,h);rayakan()}
+    })(t0);
+  }).undi(h);
+};
+function putus(hadir){
+  if(!menunggu)return;
+  const b=menunggu.baris;menunggu=null;$('hasil').close();
+  server(tampil).putuskan(b,hadir);
+}
+function isi(){const s=data.setelan;$('sHadiah').value=s.hadiah;$('sDurasi').value=s.durasi;$('sUlang').checked=s.bolehUlang;$('sKecuali').value=s.kecuali}
+function simpan(){
+  atur.close();
+  server(d=>{tampil(d);isi()}).simpanSetelan({hadiah:$('sHadiah').value,durasi:Math.min(20,Math.max(3,+$('sDurasi').value||7)),bolehUlang:$('sUlang').checked,kecuali:$('sKecuali').value});
+}
+$('reset').onclick=()=>{
+  if(!yakin){yakin=true;$('reset').textContent='Klik sekali lagi untuk menghapus';return}
+  yakin=false;$('reset').textContent='Hapus semua pemenang (setelah uji coba)';atur.close();server(tampil).resetPemenang();
+};
+$('penuh').onclick=()=>{
+  if(document.fullscreenElement)return document.exitFullscreen();
+  document.documentElement.requestFullscreen().catch(()=>$('info').textContent='Tekan F11 untuk layar penuh');
+};
+$('suara').onclick=()=>{bunyi=!bunyi;$('suara').textContent='Suara: '+(bunyi?'nyala':'mati')};
+$('unduh').onclick=()=>{
+  const sel=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const baris=[['Hadiah','Nama','Angkatan','Status'],...data.pemenang.map(p=>[p.hadiah,p.nama,p.angkatan,p.status])];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+baris.map(b=>b.map(sel).join(',')).join('\n')],{type:'text/csv'}));
+  a.download='pemenang-doorprize.csv';a.click();
+};
+// Spasi = putar, cocok untuk presenter
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){
+    e.preventDefault();if(!$('putar').disabled)$('putar').click();
+  }
+});
+server(d=>{tampil(d);isi()}).ambilData();
+setInterval(()=>{if(!sibuk&&!$('hasil').open)server(tampil).ambilData()},20000);
+</script></body></html>
