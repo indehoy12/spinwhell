@@ -4,7 +4,7 @@
     "name": "Jalankan Spinwheel",
     "type": "node",
     "request": "launch",
-    "program": "${workspaceFolder}/server.js",
+    "program": "${workspaceFolder}/server.cjs",
     "console": "integratedTerminal",
     "serverReadyAction": { "pattern": "(http://localhost:[0-9]+)", "uriFormat": "%s", "action": "openExternally" }
   }]

@@ -523,11 +523,21 @@ header{padding:6px 16px 0}
 #l1,#l2{height:clamp(48px,8vh,100px)}
 #judul{height:clamp(52px,9vh,112px)}
 main{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:14px 16px 8px}
-.tengah{grid-column:2;width:max(360px,min(calc(100vh - 175px),calc(100vw - 660px)))}
+.tengah{grid-column:2;width:max(360px,min(calc(100vh - 205px),calc(100vw - 660px)))}
 .tengah .roda{width:100%}
 .samping{grid-column:3;justify-self:center;width:100%;max-width:340px}
 .tengah #putar{padding:10px}
 #orang,#daftar{max-height:max(90px,calc(50vh - 190px))}
+}
+</style>
+<style>
+/* Peserta di kiri atas, pemenang di kanan atas, sejajar */
+@media(min-width:1100px){
+.samping{display:contents}
+.samping aside{position:absolute;top:72px;width:min(320px,calc(50vw - max(360px,min(100vh - 205px,100vw - 660px))/2 - 40px))}
+.samping aside#boxOrang{left:24px}
+.samping aside:not(#boxOrang){right:24px}
+#orang,#daftar{max-height:calc(100vh - 230px)}
 }
 </style>
 </head>

@@ -3,7 +3,7 @@
 | Folder / file | Kegunaan |
 |---|---|
 | `apps-script/` | Versi utama, online. Spreadsheet tetap terkunci |
-| `server.js`, `public/` | Cadangan di laptop (VS Code) |
+| `server.cjs`, `public/` | Cadangan di laptop (VS Code) |
 
 ## Pasang versi online
 1. Spreadsheet > Ekstensi > Apps Script.
