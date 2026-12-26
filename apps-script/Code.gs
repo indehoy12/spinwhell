@@ -30,14 +30,14 @@ function peserta_() {
     const nama = r[1].trim(), angkatan = r[2].trim();
     if (!nama) return;
     const hp = r[3].replace(/\D/g, '').replace(/^(62|0)/, '');
-    const kunci = hp || (nama + '|' + angkatan).toLowerCase();
+    const kunci = [hp, nama, angkatan].join('|').toLowerCase();
     unik[kunci] = { nama: nama, angkatan: angkatan, hp: hp, kunci: kunci };
   });
   return Object.values(unik);
 }
 function pemenang_() {
   return tabPemenang_().getDataRange().getDisplayValues().slice(1).map((r, i) =>
-    ({ baris: i + 2, hadiah: r[1], nama: r[2], angkatan: r[3], status: r[5], kunci: String(r[6]).replace(/^k:/, '') }));
+    ({ baris: i + 2, waktu: r[0], hadiah: r[1], nama: r[2], angkatan: r[3], status: r[5], kunci: String(r[6]).replace(/^k:/, '') }));
 }
 function layak_(semua, menang, set) {
   const tolak = set.kecuali.toLowerCase().split('\n').map(x => x.trim()).filter(String);
@@ -75,6 +75,19 @@ function putuskan(baris, hadir) {
 }
 function simpanSetelan(s) {
   PropertiesService.getScriptProperties().setProperty('setelan', JSON.stringify(s));
+  return ambilData();
+}
+function pulihkan(c) {
+  const kunci = LockService.getScriptLock(); kunci.waitLock(10000);
+  try {
+    const aman = v => { v = String(v || ''); return /^[=+\-@]/.test(v) ? "'" + v : v; };
+    const baris = c.pemenang.map(m => [aman(m.waktu), aman(m.hadiah), aman(m.nama), aman(m.angkatan), '',
+      ['Sah', 'Hangus', 'Menunggu'].indexOf(m.status) < 0 ? 'Hangus' : m.status, 'k:' + (m.kunci || '')]);
+    const t = tabPemenang_();
+    if (t.getLastRow() > 1) t.getRange(2, 1, t.getLastRow() - 1, 7).clearContent();
+    if (baris.length) t.getRange(2, 1, baris.length, 7).setValues(baris);
+    PropertiesService.getScriptProperties().setProperty('setelan', JSON.stringify(c.setelan));
+  } finally { kunci.releaseLock(); }
   return ambilData();
 }
 function resetPemenang() {

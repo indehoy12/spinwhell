@@ -781,6 +781,13 @@ body .tengah #putar:not(:disabled){animation:ajak 2.4s ease-in-out infinite}
       </fieldset>
       <button class="kuat" onclick="simpan()">Simpan pengaturan</button>
       <button onclick="atur.close()">Tutup</button>
+      <fieldset>
+        <legend>Cadangan data</legend>
+        <button id="cadang">Cadangkan</button>
+        <button id="pulih">Pulihkan dari file</button>
+        <input id="fPulih" type="file" accept=".json,application/json" hidden />
+        <p id="ketCadang" role="status">Berisi pemenang dan pengaturan, plus daftar peserta sebagai arsip.</p>
+      </fieldset>
       <p>
         <button class="polos" id="reset">
           Hapus semua pemenang (setelah uji coba)
@@ -1262,6 +1269,55 @@ body .tengah #putar:not(:disabled){animation:ajak 2.4s ease-in-out infinite}
         );
         a.download = "pemenang-doorprize.csv";
         a.click();
+      };
+      const ket = (t) => ($("ketCadang").textContent = t);
+      $("cadang").onclick = () => {
+        ket("Menyiapkan cadangan…");
+        google.script.run
+          .withSuccessHandler((d) => {
+            const isiFile = {
+              aplikasi: "spinwheel",
+              dibuat: new Date().toISOString(),
+              setelan: d.setelan,
+              pemenang: d.pemenang,
+              peserta: d.daftar.map(([nama, angkatan]) => ({ nama, angkatan })),
+            };
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(
+              new Blob([JSON.stringify(isiFile, null, 2)], { type: "application/json" }),
+            );
+            a.download =
+              "cadangan-undian-" + new Date().toLocaleString("sv").replace(/[: ]/g, "-") + ".json";
+            a.click();
+            ket("Cadangan diunduh: " + d.pemenang.length + " data pemenang.");
+          })
+          .withFailureHandler((e) => ket("Gagal mencadangkan: " + e.message))
+          .ambilData();
+      };
+      $("pulih").onclick = () => $("fPulih").click();
+      $("fPulih").onchange = async () => {
+        const file = $("fPulih").files[0];
+        $("fPulih").value = "";
+        if (!file) return;
+        let c;
+        try {
+          c = JSON.parse(await file.text());
+        } catch {}
+        if (!c || c.aplikasi !== "spinwheel" || !Array.isArray(c.pemenang) || !c.setelan)
+          return ket("File ini bukan cadangan undian.");
+        if (!confirm("Ganti semua pemenang dan pengaturan dengan isi cadangan (" + c.pemenang.length + " data pemenang)?"))
+          return;
+        ket("Memulihkan…");
+        versi++;
+        google.script.run
+          .withSuccessHandler((d) => {
+            versi++;
+            tampil(d);
+            isi();
+            ket("Data sudah dipulihkan.");
+          })
+          .withFailureHandler((e) => ket("Gagal memulihkan: " + e.message))
+          .pulihkan({ setelan: c.setelan, pemenang: c.pemenang });
       };
       // Spasi = putar, cocok untuk presenter
       document.addEventListener("keydown", (e) => {

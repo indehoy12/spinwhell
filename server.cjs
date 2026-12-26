@@ -36,7 +36,7 @@ function olah(csv) {
     nama = nama.trim(); angkatan = angkatan.trim();
     if (!nama) return;
     const hp = wa.replace(/\D/g, '').replace(/^(62|0)/, '');
-    const kunci = hp || (nama + '|' + angkatan).toLowerCase();
+    const kunci = [hp, nama, angkatan].join('|').toLowerCase();
     unik[kunci] = { nama, angkatan, kunci };
   });
   return Object.values(unik);
@@ -90,6 +90,15 @@ const aksi = {
     return ambilData();
   },
   async simpanSetelan(s) { setelan = s; tulis('data/setelan.json', s); return ambilData(); },
+  async pulihkan(c) {
+    const bersih = (m) => ({
+      hadiah: String(m.hadiah || ''), nama: String(m.nama || ''), angkatan: String(m.angkatan || ''),
+      kunci: String(m.kunci || ''), waktu: String(m.waktu || ''),
+      status: ['Sah', 'Hangus', 'Menunggu'].includes(m.status) ? m.status : 'Hangus' });
+    setelan = c.setelan; menang = c.pemenang.map((m, i) => ({ ...bersih(m), baris: i }));
+    tulis('data/setelan.json', setelan); tulis('data/pemenang.json', menang);
+    return ambilData();
+  },
   async resetPemenang() { menang = []; tulis('data/pemenang.json', menang); return ambilData(); }
 };
 // Pengganti google.script.run supaya tampilan bisa dipakai di laptop

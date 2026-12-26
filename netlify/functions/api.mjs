@@ -27,7 +27,7 @@ function olah(csv) {
     nama = nama.trim(); angkatan = angkatan.trim();
     if (!nama) return;
     const hp = wa.replace(/\D/g, '').replace(/^(62|0)/, '');
-    const kunci = hash(hp || (nama + '|' + angkatan).toLowerCase()).toString('hex').slice(0, 16);
+    const kunci = hash([hp, nama, angkatan].join('|').toLowerCase()).toString('hex').slice(0, 16);
     unik[kunci] = { nama, angkatan, kunci };
   });
   return Object.values(unik);
@@ -101,6 +101,14 @@ export function buat(store) {
       return ambilData();
     },
     async simpanSetelan(s) { await ubah(k => { k.setelan = s; }); return ambilData(); },
+    async pulihkan(c) {
+      const bersih = (m) => ({
+      hadiah: String(m.hadiah || ''), nama: String(m.nama || ''), angkatan: String(m.angkatan || ''),
+      kunci: String(m.kunci || ''), waktu: String(m.waktu || ''),
+      status: ['Sah', 'Hangus', 'Menunggu'].includes(m.status) ? m.status : 'Hangus' });
+      await ubah(k => { k.setelan = c.setelan; k.menang = c.pemenang.map((m, i) => ({ ...bersih(m), baris: i })); });
+      return ambilData();
+    },
     async resetPemenang() { await ubah(k => { k.menang = []; }); return ambilData(); }
   };
 }
